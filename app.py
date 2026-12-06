@@ -1102,7 +1102,7 @@ QUALIFICATIONS:
 
 
 def missions_dynamiques():
-    """Page de missions dynamiques avec IA Groq"""
+    """Page de missions dynamiques avec IA OpenRouter"""
     st.header("🎯 Missions Dynamiques")
 
     # Contexte du centre
@@ -1133,9 +1133,9 @@ def missions_dynamiques():
 
     # Générer missions adaptées
     if st.button("🚀 Générer missions adaptées"):
-        with st.spinner("Génération des missions avec IA Groq..."):
+        with st.spinner("Génération des missions avec IA OpenRouter..."):
             try:
-                # Préparer le prompt pour Groq
+                # Préparer le prompt pour OpenRouter
                 prompt_system = """Tu es un expert en gestion de centres de santé en Côte d'Ivoire.
                 
                 Génère des missions spécifiques adaptées au contexte sélectionné.
@@ -1166,8 +1166,8 @@ def missions_dynamiques():
                 Centre: {contexte_centre}
                 """
 
-                # Appeler Groq (simulé pour l'exemple)
-                contenu_groq = f"""
+                # Appeler OpenRouter (simulé pour l'exemple)
+                contenu_openrouter = f"""
                 MISSIONS SPÉCIFIQUES:
                 - Renforcement de la surveillance épidémiologique dans les villages cibles
                 - Organisation de séances de sensibilisation sur les mesures de prévention
@@ -1196,7 +1196,7 @@ def missions_dynamiques():
                 st.success("✅ Missions générées avec succès!")
 
                 with st.expander("📋 Missions Spécifiques"):
-                    st.text_area("Missions", value=contenu_groq, height=300)
+                    st.text_area("Missions", value=contenu_openrouter, height=300)
 
                 # Option de téléchargement
                 from io import BytesIO
@@ -1206,7 +1206,7 @@ def missions_dynamiques():
                 doc.add_paragraph(f"Centre: {etab['nom']}")
                 doc.add_paragraph(f"Date: {datetime.now().strftime('%d/%m/%Y')}")
                 doc.add_paragraph()
-                doc.add_paragraph(contenu_groq)
+                doc.add_paragraph(contenu_openrouter)
 
                 buffer = BytesIO()
                 doc.save(buffer)

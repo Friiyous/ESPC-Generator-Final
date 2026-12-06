@@ -9,7 +9,7 @@ import json
 import calendar
 import pandas as pd
 from datetime import datetime
-from groq import Groq
+from openai import OpenAI
 from docx import Document
 from docx.shared import Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -63,7 +63,7 @@ st.markdown(
 )
 
 
-# Configuration de la clé API Groq
+# Configuration de la clé API OpenRouter
 import os
 from dotenv import load_dotenv
 
@@ -77,22 +77,22 @@ else:
 _env_path = os.path.join(_BASE_DIR, ".env")
 load_dotenv(_env_path)
 
-# Configuration de la clé API Groq via st.secrets (Streamlit Cloud) ou .env (local)
+# Configuration de la clé API OpenRouter via st.secrets (Streamlit Cloud) ou .env (local)
 try:
-    GROQ_API_KEY = st.secrets["GROQ_API_KEY"]
+    OPENROUTER_API_KEY = st.secrets["OPENROUTER_API_KEY"]
 except Exception:
-    GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
+    OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "")
 
-if not GROQ_API_KEY:
-    st.warning("🔑 Clé API Groq non configurée. La génération IA sera désactivée.")
+if not OPENROUTER_API_KEY:
+    st.warning("🔑 Clé API OpenRouter non configurée. La génération IA sera désactivée.")
     st.info("""
     **Pour configurer:**
-    1. Fichier `.env` à la racine : `GROQ_API_KEY=votre_clé`
+    1. Fichier `.env` à la racine : `OPENROUTER_API_KEY=votre_clé`
     2. Redémarre l'application
     """)
 else:
     try:
-        _ = Groq(api_key=GROQ_API_KEY)
+        _ = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=OPENROUTER_API_KEY)
     except TypeError:
         pass
 
@@ -1104,8 +1104,8 @@ DOCUMENTS_LIST = [
 # =============================================================================
 
 
-def generer_avec_groq(system_prompt, user_prompt):
-    """Génère du contenu avec l'API Groq en créant un client frais à chaque appel"""
+def generer_avec_openrouter(system_prompt, user_prompt):
+    """Génère du contenu avec l'API OpenRouter en créant un client frais à chaque appel"""
     from dotenv import load_dotenv
     import os
 
@@ -1119,15 +1119,15 @@ def generer_avec_groq(system_prompt, user_prompt):
     load_dotenv(os.path.join(_base, ".env"))
 
     # Récupérer la clé (priorité: variable d'env existante > .env)
-    api_key = os.environ.get("GROQ_API_KEY", "")
+    api_key = os.environ.get("OPENROUTER_API_KEY", "")
 
     if not api_key:
-        return "⚠️ Clé API Groq non configurée."
+        return "⚠️ Clé API OpenRouter non configurée."
 
     try:
-        _client = Groq(api_key=api_key)
+        _client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
         response = _client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model="openrouter/free",
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
@@ -3091,7 +3091,7 @@ def page_generateur():
                     donnees["sections"] = sections_str
 
                 user_prompt = prompts["user"].format(**donnees)
-                contenu = generer_avec_groq(prompts["system"], user_prompt)
+                contenu = generer_avec_openrouter(prompts["system"], user_prompt)
 
                 if "Erreur" in contenu:
                     st.error(contenu)
@@ -4523,9 +4523,9 @@ def get_saved_data_summary():
 
 
 def get_chatbot_response(user_message, chat_history):
-    api_key = os.environ.get("GROQ_API_KEY", "")
+    api_key = os.environ.get("OPENROUTER_API_KEY", "")
     if not api_key:
-        return "Clé API Groq non configurée."
+        return "Clé API OpenRouter non configurée."
 
     system_prompt = f"""Tu es l'assistant ESPC du CSR NAGNENEFOUN. Tu aides avec:
 1. La grille d'évaluation ESPC (1600 points)
@@ -4549,14 +4549,14 @@ RÈGLES:
 6. Si l'utilisateur demande un document, génère-le directement en markdown avec en-tête officiel"""
 
     try:
-        client = Groq(api_key=api_key)
+        client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
         messages = [{"role": "system", "content": system_prompt}]
         for msg in chat_history[-10:]:
             messages.append({"role": msg["role"], "content": msg["content"]})
         messages.append({"role": "user", "content": user_message})
 
         response = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model="openrouter/free",
             messages=messages,
             temperature=0.3,
             max_tokens=2000,

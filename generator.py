@@ -1,16 +1,16 @@
 """
-Module de génération de documents avec Groq - Prompts stricts
+Module de génération de documents avec OpenRouter - Prompts stricts
 """
 
 import os
 from dotenv import load_dotenv
-from groq import Groq
+from openai import OpenAI
 from config import (
     SYSTEM_PROMPT,
     TEMPLATES,
-    GROQ_MODEL,
-    GROQ_TEMPERATURE,
-    GROQ_MAX_TOKENS,
+    OPENROUTER_MODEL,
+    OPENROUTER_TEMPERATURE,
+    OPENROUTER_MAX_TOKENS,
     valider_donnees,
 )
 from docx import Document
@@ -21,24 +21,24 @@ import io
 # Charger la clé API depuis .env
 load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
 
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-if not GROQ_API_KEY:
-    raise ValueError("Veuillez configurer la variable d'environnement GROQ_API_KEY dans le fichier .env")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+if not OPENROUTER_API_KEY:
+    raise ValueError("Veuillez configurer la variable d'environnement OPENROUTER_API_KEY dans le fichier .env")
 
-client = Groq(api_key=GROQ_API_KEY)
+client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=OPENROUTER_API_KEY)
 
 
-def generer_avec_groq(system_prompt, user_prompt):
-    """Génère du contenu avec Groq en suivant strictement le prompt"""
+def generer_avec_openrouter(system_prompt, user_prompt):
+    """Génère du contenu avec OpenRouter en suivant strictement le prompt"""
     try:
         response = client.chat.completions.create(
-            model=GROQ_MODEL,
+            model=OPENROUTER_MODEL,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
-            temperature=GROQ_TEMPERATURE,
-            max_tokens=GROQ_MAX_TOKENS,
+            temperature=OPENROUTER_TEMPERATURE,
+            max_tokens=OPENROUTER_MAX_TOKENS,
         )
         return response.choices[0].message.content
     except Exception as e:
@@ -48,7 +48,7 @@ def generer_avec_groq(system_prompt, user_prompt):
 def generer_document(template_name, donnees):
     """
     Génère un document Word basé sur le template et les données fournies.
-    Valide d'abord les données puis utilise Groq pour générer le contenu.
+    Valide d'abord les données puis utilise OpenRouter pour générer le contenu.
     """
     # 1. Valider les données requises
     valide, message = valider_donnees(template_name, donnees)
@@ -78,8 +78,8 @@ INSTRUCTIONS:
 5. Respecte la structure définie
 """
 
-    # 3. Générer le contenu avec Groq
-    contenu = generer_avec_groq(SYSTEM_PROMPT, user_prompt)
+    # 3. Générer le contenu avec OpenRouter
+    contenu = generer_avec_openrouter(SYSTEM_PROMPT, user_prompt)
 
     # 4. Créer le document Word
     doc = creer_document_word(template, donnees, contenu)
@@ -189,7 +189,7 @@ INSTRUCTIONS CRITIQUES:
 5. Utilise un langage administratif professionnel
 """
 
-    contenu = generer_avec_groq(SYSTEM_PROMPT, user_prompt)
+    contenu = generer_avec_openrouter(SYSTEM_PROMPT, user_prompt)
 
     # Créer le document
     doc = Document()

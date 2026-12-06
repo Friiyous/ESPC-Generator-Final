@@ -6,16 +6,16 @@ import streamlit as st
 import os
 import json
 from datetime import datetime
-from groq import Groq
+from openai import OpenAI
 
 
 class ChatbotAssistant:
     def __init__(self):
         from dotenv import load_dotenv
         load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
-        api_key = os.environ.get("GROQ_API_KEY", "")
+        api_key = os.environ.get("OPENROUTER_API_KEY", "")
         if api_key:
-            self.client = Groq(api_key=api_key)
+            self.client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
         else:
             self.client = None
         self.chat_history = []
@@ -49,7 +49,7 @@ FORMAT:
         """
 
     def get_chat_response(self, user_message, context=None):
-        """Get response from Groq chatbot"""
+        """Get response from OpenRouter chatbot"""
         try:
             # Build conversation history
             messages = [{"role": "system", "content": self.get_system_prompt()}]
@@ -67,9 +67,9 @@ FORMAT:
             # Add current message
             messages.append({"role": "user", "content": user_message})
 
-            # Get response from Groq
+            # Get response from OpenRouter
             response = self.client.chat.completions.create(
-                model="llama-3.1-8b-instant",
+                model="openrouter/free",
                 messages=messages,
                 temperature=0.3,
                 max_tokens=1000,

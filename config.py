@@ -253,12 +253,12 @@ ESPC_CATEGORIES = {
 }
 
 # =============================================================================
-# CONFIGURATION GROQ
+# CONFIGURATION OPENROUTER
 # =============================================================================
 
-GROQ_MODEL = "llama-3.1-8b-instant"
-GROQ_TEMPERATURE = 0.1  # Température très basse pour éviter les hallucinations
-GROQ_MAX_TOKENS = 4000
+OPENROUTER_MODEL = "openrouter/free"
+OPENROUTER_TEMPERATURE = 0.1  # Température très basse pour éviter les hallucinations
+OPENROUTER_MAX_TOKENS = 4000
 
 # =============================================================================
 # VALIDATION DES DONNÉES
