@@ -1127,7 +1127,7 @@ def generer_avec_groq(system_prompt, user_prompt):
     try:
         _client = Groq(api_key=api_key)
         response = _client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="llama-3.1-8b-instant",
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
@@ -4556,7 +4556,7 @@ RÈGLES:
         messages.append({"role": "user", "content": user_message})
 
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="llama-3.1-8b-instant",
             messages=messages,
             temperature=0.3,
             max_tokens=2000,
