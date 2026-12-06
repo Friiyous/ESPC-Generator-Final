@@ -1105,9 +1105,10 @@ DOCUMENTS_LIST = [
 
 
 def generer_avec_openrouter(system_prompt, user_prompt):
-    """Génère du contenu avec l'API OpenRouter en créant un client frais à chaque appel"""
+    """Génère du contenu avec l'API OpenRouter en créant un client frais à chaque appel, avec retry et fallback"""
     from dotenv import load_dotenv
     import os
+    import time
 
     # Déterminer le bon dossier de base
     if "__file__" in dir():
@@ -1124,20 +1125,38 @@ def generer_avec_openrouter(system_prompt, user_prompt):
     if not api_key:
         return "⚠️ Clé API OpenRouter non configurée."
 
-    try:
-        _client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
-        response = _client.chat.completions.create(
-            model="openrouter/free",
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            temperature=0.1,
-            max_tokens=4000,
-        )
-        return response.choices[0].message.content
-    except Exception as e:
-        return f"Erreur: {str(e)}"
+    _client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
+
+    # Modèles à essayer (principal puis fallbacks gratuits)
+    modeles = ["openrouter/free", "meta-llama/llama-3.1-8b-instruct:free"]
+
+    last_error = None
+    for modele in modeles:
+        for tentative in range(3):
+            try:
+                response = _client.chat.completions.create(
+                    model=modele,
+                    messages=[
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    temperature=0.1,
+                    max_tokens=4000,
+                    timeout=60,
+                )
+                return response.choices[0].message.content
+            except Exception as e:
+                last_error = e
+                msg = str(e).lower()
+                # Retry only on transient/network/rate-limit errors
+                if "rate" in msg or "timeout" in msg or "502" in msg or "503" in msg or "connection" in msg:
+                    time.sleep(2 * (tentative + 1))
+                    continue
+                # Other errors (e.g. model not found) -> break to next model
+                break
+        # try next model
+
+    return f"Erreur: {str(last_error)}"
 
 
 def creer_document_word(titre, contenu, meta=None):
@@ -4548,22 +4567,37 @@ RÈGLES:
 5. Pour les données, utilise les enregistrements disponibles
 6. Si l'utilisateur demande un document, génère-le directement en markdown avec en-tête officiel"""
 
-    try:
-        client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
-        messages = [{"role": "system", "content": system_prompt}]
-        for msg in chat_history[-10:]:
-            messages.append({"role": msg["role"], "content": msg["content"]})
-        messages.append({"role": "user", "content": user_message})
+    import time
 
-        response = client.chat.completions.create(
-            model="openrouter/free",
-            messages=messages,
-            temperature=0.3,
-            max_tokens=2000,
-        )
-        return response.choices[0].message.content
-    except Exception as e:
-        return f"Erreur: {str(e)}"
+    _client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
+    modeles = ["openrouter/free", "meta-llama/llama-3.1-8b-instruct:free"]
+    last_error = None
+    for modele in modeles:
+        for tentative in range(3):
+            try:
+                messages = [{"role": "system", "content": system_prompt}]
+                for msg in chat_history[-10:]:
+                    messages.append({"role": msg["role"], "content": msg["content"]})
+                messages.append({"role": "user", "content": user_message})
+
+                response = _client.chat.completions.create(
+                    model=modele,
+                    messages=messages,
+                    temperature=0.3,
+                    max_tokens=2000,
+                    timeout=60,
+                )
+                return response.choices[0].message.content
+            except Exception as e:
+                last_error = e
+                msg = str(e).lower()
+                if "rate" in msg or "timeout" in msg or "502" in msg or "503" in msg or "connection" in msg:
+                    time.sleep(2 * (tentative + 1))
+                    continue
+                break
+        # try next model
+
+    return f"Erreur: {str(last_error)}"
 
 
 def page_chatbot():
